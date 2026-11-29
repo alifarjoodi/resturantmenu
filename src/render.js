@@ -2,10 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { themeCss, dirFor, formatNumber, formatDate } from '@eshobe/site-runtime';
 import { escapeHtml as e, jsonScript } from './security.js';
 import { imageHtml, mediaUrl } from './media.js';
-import { lexical, plainText } from './lexical.js';
+import { lexical, plainText, hasWhyParsehMarker, truncateLexicalAtMarker } from './lexical.js';
 import { productViewModel } from './products.js';
-import { documentPath, pathFor, publicOrigin, safeUrl } from './routing.js';
-import { renderBlock } from './blocks.js';
+import { documentPath, pathFor, publicOrigin } from './routing.js';
+import { renderBlockWithCut } from './blocks.js';
 import { renderReceipt } from './receipt.js';
 import { asset } from './assets.js';
 import { savoryHexLogoHtml, navigationView } from './navigation.js';
@@ -170,6 +170,10 @@ export async function renderHome(ctx, page) {
   if (grid) products = await client.productsForBlock(grid, site, locale, settings);
   else if (site.type === 'store' && !page) products = await client.list('products', { locale, limit: settings.menuLimit }).then((result) => result.docs);
 
+  const productCutIdx = products.findIndex((p) => hasWhyParsehMarker(p?.title) || hasWhyParsehMarker(p?.summary));
+  const stopAfterMenu = productCutIdx !== -1;
+  if (stopAfterMenu) products = products.slice(0, productCutIdx);
+
   const showBuyButton = grid?.showBuyButton !== false;
   const views = products.map((p, i) => productViewModel(p, site, locale, i, { showBuyButton }));
   ctx.cafe = cafe || views.some((view) => view.usesCart);
@@ -224,7 +228,7 @@ export async function renderHome(ctx, page) {
           <p class="empty-menu" id="empty-filter-msg" hidden>${e(t.emptyFilter)}</p>
         </section>
       </main>
-      ${await renderExtraBlocks(ctx, blocks, grid)}
+      ${stopAfterMenu ? '' : await renderExtraBlocks(ctx, blocks, grid)}
       ${ctx.footerHtml}
       ${cartBarHtml(ctx)}
     </div>
@@ -241,7 +245,7 @@ export async function renderExtraBlocks(ctx, blocks, consumedGrid) {
   let output = '';
   for (const block of blocks) {
     if (block === consumedGrid) continue;
-    output += await renderBlock(block, {
+    const result = await renderBlockWithCut(block, {
       ...ctx,
       renderProductGrid: (products, options) => `<div class="menu-grid cms-product-grid">${products.map((p, i) => {
         const view = productViewModel(p, ctx.site, ctx.locale, i, options);
@@ -251,6 +255,8 @@ export async function renderExtraBlocks(ctx, blocks, consumedGrid) {
       }).join('')}</div>`,
       renderArticles: (docs) => articleGrid(docs, ctx),
     });
+    output += result.html;
+    if (result.cut) break;
   }
   return output ? `<div class="extra-blocks">${output}</div>` : '';
 }
@@ -360,6 +366,12 @@ export function articleGrid(docs, ctx) {
 
 export async function renderContent(ctx, { heading, body = '', docs = [], page, extra = '', pagination, noindex = false }) {
   const settings = ctx.settings || settingsFor(ctx.site);
+  const heroCut = page?.hero?.richText ? truncateLexicalAtMarker(page.hero.richText) : { value: null, cut: false };
+  const heroHtml = heroCut.value ? lexical(heroCut.value, ctx) : '';
+  const docCutIdx = docs.findIndex((doc) => hasWhyParsehMarker(doc?.title) || hasWhyParsehMarker(doc?.meta?.description));
+  const keptDocs = heroCut.cut ? [] : (docCutIdx === -1 ? docs : docs.slice(0, docCutIdx));
+  const keptBody = heroCut.cut ? '' : body;
+  const keptExtra = heroCut.cut || docCutIdx !== -1 ? '' : extra;
   const content = `${ctx.demoBanner}
   <div class="savory-shell${settings.showNavigation ? '' : ' savory-shell--no-sidebar'}">
     ${sidebarHtml(ctx, [])}
@@ -371,10 +383,10 @@ export async function renderContent(ctx, { heading, body = '', docs = [], page, 
           <h1 class="page-title">${e(heading)}</h1>
           ${page?.meta?.description ? `<p>${e(page.meta.description)}</p>` : ''}
         </header>
-        ${page?.hero?.richText ? lexical(page.hero.richText, ctx) : ''}
-        ${body}
-        ${docs.length ? articleGrid(docs, ctx) : ''}
-        ${extra}
+        ${heroHtml}
+        ${keptBody}
+        ${keptDocs.length ? articleGrid(keptDocs, ctx) : ''}
+        ${keptExtra}
         ${pagination || ''}
       </main>
       ${ctx.footerHtml || ''}

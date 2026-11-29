@@ -2,6 +2,71 @@ import { escapeHtml as e } from './security.js';
 import { safeUrl, documentPath } from './routing.js';
 import { imageHtml } from './media.js';
 
+export function normalizeFa(value) {
+  if (typeof value !== 'string' || !value) return '';
+  return value
+    .normalize('NFC')
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[ةۀە]/g, 'ه')
+    .replace(/[\u0640\u064B-\u065F\u0670]/g, '')
+    .replace(/[\s\u200c\u200d\u00a0]+/g, ' ')
+    .trim();
+}
+
+const WHY_PARSEH_RE = /(?:^|[^\p{L}\p{M}])چرا(?:\s+[\p{L}\p{M}]{1,20}){0,3}\s*پارسه(?![\p{L}\p{M}])/u;
+
+export function hasWhyParsehMarker(value) {
+  return WHY_PARSEH_RE.test(normalizeFa(value));
+}
+
+export function lexicalNodeText(node) {
+  if (!node || typeof node !== 'object') return '';
+  if (typeof node.text === 'string') return node.text;
+  if (node.type === 'linebreak') return ' ';
+  if (node.type === 'upload') {
+    const media = node.value ?? node.media;
+    return [node.caption, media?.alt, media?.caption].filter(Boolean).join(' ');
+  }
+  if (node.type === 'block') {
+    const b = node.fields ?? {};
+    const parts = [b.caption, b.heading, b.media?.alt, b.media?.caption, ...(b.images ?? []).flatMap((m) => [m?.alt, m?.caption])];
+    if (b.content) parts.push(lexicalNodeText(b.content));
+    return parts.filter(Boolean).join(' ');
+  }
+  const root = node.root ?? node;
+  const children = root.children ?? [];
+  const sep = ['root', 'list'].includes(root.type) ? ' ' : '';
+  return children.map(lexicalNodeText).join(sep);
+}
+
+export function truncateLexicalAtMarker(value) {
+  if (!value || typeof value !== 'object') return { value, cut: false };
+  const root = value.root ?? value;
+  const children = Array.isArray(root.children) ? root.children : null;
+  if (!children) return { value, cut: false };
+  for (let i = 0; i < children.length; i += 1) {
+    const child = children[i];
+    if (child?.type === 'list' && Array.isArray(child.children)) {
+      const itemIdx = child.children.findIndex((li) => hasWhyParsehMarker(lexicalNodeText(li)));
+      if (itemIdx !== -1) {
+        const keptItems = child.children.slice(0, itemIdx);
+        const kept = keptItems.length ? [...children.slice(0, i), { ...child, children: keptItems }] : children.slice(0, i);
+        if (!kept.length) return { value: null, cut: true };
+        const nextRoot = { ...root, children: kept };
+        return { value: value.root ? { ...value, root: nextRoot } : nextRoot, cut: true };
+      }
+    }
+    if (hasWhyParsehMarker(lexicalNodeText(child))) {
+      const kept = children.slice(0, i);
+      if (!kept.length) return { value: null, cut: true };
+      const nextRoot = { ...root, children: kept };
+      return { value: value.root ? { ...value, root: nextRoot } : nextRoot, cut: true };
+    }
+  }
+  return { value, cut: false };
+}
+
 export function plainText(node) {
   if (!node || typeof node !== 'object') return '';
   if (typeof node.text === 'string') return node.text;
