@@ -12,7 +12,7 @@ import { proxyApi } from './src/proxy.js';
 import { resolveSiteRoute, localeFor, normalizePath, documentPath, pathFor, publicOrigin } from './src/routing.js';
 import { strings } from './src/ui.js';
 import { renderHome, renderContent, renderBlocksPage, renderError, renderReceipt, settingsFor, renderCard, dishPlateHtml, articleGrid } from './src/render.js';
-import { lexical } from './src/lexical.js';
+import { lexical, hasWhyParsehMarker, truncateLexicalAtMarker } from './src/lexical.js';
 import { productViewModel } from './src/products.js';
 import { isTableToken, menuGroupsFor } from './src/menu.js';
 import { imageHtml } from './src/media.js';
@@ -157,8 +157,11 @@ export function createApp({ env = process.env, client: injectedClient, fetchImpl
         const post = await client.bySlug('posts', route.slug, ctx.locale);
         if (!post) return html(res, 404, renderError(ctx, 404, ctx.t.notFound), req);
         ctx.alternates = await alternatesFor(ctx, post, '/posts');
-        const related = (post.relatedPosts ?? []).filter((p) => typeof p === 'object' && p._status !== 'draft');
-        const body = `${post.heroImage ? `<figure class="article-hero">${imageHtml(post.heroImage, ctx.site, post.title, { eager: true, size: 'large' })}</figure>` : ''}${post.publishedAt ? `<time class="article-date" datetime="${e(post.publishedAt)}">${e(formatDate(post.publishedAt, ctx.locale))}</time>` : ''}<article class="article-body">${lexical(post.content, ctx)}</article>${related.length ? `<section class="cms-section"><h2>${e(ctx.t.related)}</h2>${articleGrid(related, ctx)}</section>` : ''}`;
+        const relatedRaw = (post.relatedPosts ?? []).filter((p) => typeof p === 'object' && p._status !== 'draft');
+        const postCut = truncateLexicalAtMarker(post.content);
+        const relatedCutIdx = relatedRaw.findIndex((p) => hasWhyParsehMarker(p?.title) || hasWhyParsehMarker(p?.meta?.description));
+        const related = postCut.cut ? [] : (relatedCutIdx === -1 ? relatedRaw : relatedRaw.slice(0, relatedCutIdx));
+        const body = `${post.heroImage ? `<figure class="article-hero">${imageHtml(post.heroImage, ctx.site, post.title, { eager: true, size: 'large' })}</figure>` : ''}${post.publishedAt ? `<time class="article-date" datetime="${e(post.publishedAt)}">${e(formatDate(post.publishedAt, ctx.locale))}</time>` : ''}${postCut.value ? `<article class="article-body">${lexical(postCut.value, ctx)}</article>` : ''}${related.length ? `<section class="cms-section"><h2>${e(ctx.t.related)}</h2>${articleGrid(related, ctx)}</section>` : ''}`;
         return html(res, 200, await renderContent(ctx, { heading: post.title, page: post, body }), req);
       }
       const result = await client.list('posts', { locale, limit: 9, page: page_number, pagination: true, sort: '-publishedAt', depth: 1 });
@@ -180,7 +183,9 @@ export function createApp({ env = process.env, client: injectedClient, fetchImpl
     if (route.kind === 'catalogue') {
       if (ctx.site.type !== 'store') return html(res, 404, renderError(ctx, 404, ctx.t.notFound), req);
       const result = await client.list('products', { locale, limit: 24, page: page_number, pagination: true });
-      const docs = result.docs.some((d) => d.menuSourceSystem) ? menuGroupsFor(result.docs) : result.docs;
+      const ordered = result.docs.some((d) => d.menuSourceSystem) ? menuGroupsFor(result.docs) : result.docs;
+      const cutIdx = ordered.findIndex((p) => hasWhyParsehMarker(p?.title) || hasWhyParsehMarker(p?.summary));
+      const docs = cutIdx === -1 ? ordered : ordered.slice(0, cutIdx);
       const views = docs.map((p, i) => productViewModel(p, ctx.site, ctx.locale, i));
       ctx.productViews = views;
       ctx.cafe = views.some((view) => view.usesCart);

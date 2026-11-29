@@ -12,9 +12,9 @@ import { cmsOwnedApi } from '../src/proxy.js';
 import { productViewModel, availability } from '../src/products.js';
 import { activeModifierGroups, isTableToken, menuGroupsFor, menuSort, menuState, needsCart } from '../src/menu.js';
 import { typographyCss } from '../src/typography.js';
-import { lexical } from '../src/lexical.js';
+import { lexical, hasWhyParsehMarker } from '../src/lexical.js';
 import { createApp } from '../server.js';
-import { startMockCms, API_KEY, SITE_ID, REVALIDATE_SECRET, RECEIPT_SECRET, ORDER_ID, PRODUCT_ID, variable, cafeItem, cafeSoldOut, rejectedCafeOrder, allBlocks } from './fixtures.mjs';
+import { startMockCms, API_KEY, SITE_ID, REVALIDATE_SECRET, RECEIPT_SECRET, ORDER_ID, PRODUCT_ID, simple, variable, cafeItem, cafeSoldOut, rejectedCafeOrder, allBlocks } from './fixtures.mjs';
 
 async function running(t, options = {}) {
   const cms = await startMockCms();
@@ -291,6 +291,82 @@ test('checkout form never renders a visible company honeypot input', async (t) =
   const { base } = await running(t);
   const html = await (await fetch(`${base}/`)).text();
   assert.ok(!html.includes('name="company"'), 'no company field in the checkout form');
+});
+
+test('strips "چرا پارسه" heading and all subsequent image-text blocks to the end of the page', async (t) => {
+  for (const variant of ['چرا پارسه', 'چرا پارسه؟', 'چرا\u200cپارسه', 'چراپارسه', 'چرا رستوران پارسه؟', 'چرا کافه پارسه', 'چرا پارسۀ']) {
+    assert.equal(hasWhyParsehMarker(variant), true, variant);
+  }
+  for (const safe of ['پیتزا پارسه', 'چراغ پارسه', 'ویژگی‌ها', 'منوی محبوب']) {
+    assert.equal(hasWhyParsehMarker(safe), false, safe);
+  }
+
+  const { base, cms } = await running(t);
+
+  // Case 1: "چرا پارسه" features block right after productGrid, followed by mediaBlock & testimonials
+  cms.state.homeDoc = {
+    id: 'home-id',
+    title: 'خانه',
+    slug: 'home',
+    _status: 'published',
+    layout: [
+      { blockType: 'productGrid', populateBy: 'selection', products: [PRODUCT_ID, variable.id], showBuyButton: true, limit: 2 },
+      { blockType: 'features', heading: 'چرا پارسه؟', items: [{ icon: simple.image, title: 'مواد اولیه تازه', description: 'تهیه روزانه' }] },
+      { blockType: 'mediaBlock', media: simple.image, caption: 'عکس نوشته انتهای صفحه' },
+      { blockType: 'testimonials', heading: 'نظرات', items: [{ quote: 'عالی بود', author: 'مهمان' }] },
+    ],
+  };
+  const html1 = await (await fetch(`${base}/`)).text();
+  assert.ok(html1.includes('پاستا آزمایشی'), 'menu dishes remain intact');
+  assert.ok(!html1.includes('چرا پارسه'), '"چرا پارسه" heading itself is removed');
+  assert.ok(!html1.includes('مواد اولیه تازه'), 'feature cards under "چرا پارسه" are removed');
+  assert.ok(!html1.includes('عکس نوشته انتهای صفحه'), 'subsequent mediaBlock is removed');
+  assert.ok(!html1.includes('عالی بود'), 'subsequent testimonials block is removed');
+  assert.ok(!html1.includes('class="extra-blocks"'), 'no empty extra-blocks container left behind');
+
+  // Case 2: Content before "چرا پارسه" stays, while "چرا پارسه" inside Lexical content + trailing columns & blocks are removed
+  cms.state.homeDoc = {
+    id: 'home-id',
+    title: 'خانه',
+    slug: 'home',
+    _status: 'published',
+    layout: [
+      { blockType: 'productGrid', populateBy: 'selection', products: [PRODUCT_ID], showBuyButton: true, limit: 1 },
+      {
+        blockType: 'content',
+        columns: [
+          {
+            size: 'full',
+            richText: {
+              root: {
+                type: 'root',
+                children: [
+                  { type: 'paragraph', children: [{ type: 'text', text: 'خوش‌آمدگویی ابتدای بخش' }] },
+                  { type: 'heading', tag: 'h2', children: [{ type: 'text', text: 'چرا پارسه' }] },
+                  { type: 'paragraph', children: [{ type: 'text', text: 'توضیح بعد از چرا پارسه' }] },
+                ],
+              },
+            },
+          },
+          {
+            size: 'half',
+            richText: { root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text: 'ستون عکس نوشته بعدی' }] }] } },
+          },
+        ],
+      },
+      { blockType: 'mediaBlock', media: simple.image, caption: 'بنر پایانی حذف‌شده' },
+    ],
+  };
+  const revalidateBody = JSON.stringify({ siteId: SITE_ID, paths: ['/'] });
+  const revalidateSig = `sha256=${createHmac('sha256', REVALIDATE_SECRET).update(revalidateBody).digest('hex')}`;
+  await fetch(`${base}/api/revalidate`, { method: 'POST', headers: { 'x-eshobe-signature': revalidateSig }, body: revalidateBody });
+
+  const html2 = await (await fetch(`${base}/`)).text();
+  assert.ok(html2.includes('خوش‌آمدگویی ابتدای بخش'), 'content before "چرا پارسه" is preserved');
+  assert.ok(!html2.includes('چرا پارسه'), '"چرا پارسه" heading inside Lexical is removed');
+  assert.ok(!html2.includes('توضیح بعد از چرا پارسه'), 'nodes after "چرا پارسه" are removed');
+  assert.ok(!html2.includes('ستون عکس نوشته بعدی'), 'columns after "چرا پارسه" are removed');
+  assert.ok(!html2.includes('بنر پایانی حذف‌شده'), 'blocks after "چرا پارسه" are removed');
 });
 
 test('explicit DEMO_MODE preview renders Savory dishes and blocks writes; unconfigured production refuses demo fallback', async () => {

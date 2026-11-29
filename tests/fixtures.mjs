@@ -219,7 +219,7 @@ export async function startMockCms() {
     const collection = url.pathname.split('/')[2];
     if (['pages', 'posts', 'products'].includes(collection) && url.searchParams.get('where[_status][equals]') !== 'published') return send({ message: 'Missing published filter' }, 400);
     let docs = [];
-    if (collection === 'pages') docs = url.searchParams.get('where[slug][equals]') === 'about' ? [{ id: 'about-id', slug: 'about', title: 'درباره ما', _status: 'published', layout: allBlocks }] : [state.cafe ? cafeHome : home];
+    if (collection === 'pages') docs = url.searchParams.get('where[slug][equals]') === 'about' ? [{ id: 'about-id', slug: 'about', title: 'درباره ما', _status: 'published', layout: allBlocks }] : [state.homeDoc ?? (state.cafe ? cafeHome : home)];
     if (collection === 'products') docs = state.cafe ? [cafeSoldOut, cafeItem] : [simple, variable, { id: 'external-id', title: 'محصول خارجی', slug: 'external', price: 1000, productType: 'external', externalUrl: 'https://example.com/buy', _status: 'published' }, { id: 'grouped-id', title: 'گروه', slug: 'grouped', price: 1000, productType: 'grouped', groupedProducts: [simple], _status: 'published' }];
     if (collection === 'posts') docs = posts;
     if (collection === 'forms') docs = forms;
