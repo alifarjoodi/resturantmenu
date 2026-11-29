@@ -363,70 +363,6 @@ details[open] > .sidebar-nav__link .sidebar-nav__chevron {
   color: #ffffff;
 }
 
-/* Sidebar Bottom Recipe Promo Card */
-.promo-card {
-  margin-top: auto;
-  padding-top: 68px;
-  position: relative;
-}
-
-.promo-card__art {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 146px;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.promo-card__art img {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.1));
-}
-
-.promo-card__box {
-  background: #eff5eb;
-  border-radius: 20px;
-  padding: 78px 18px 20px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.promo-card__title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: #262d28;
-  max-width: 135px;
-}
-
-.promo-card__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 156px;
-  padding: 10px 18px;
-  border-radius: 11px;
-  background: var(--primary, #7ac143);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 6px 16px rgba(122, 193, 67, 0.28);
-  transition: transform 0.16s ease, filter 0.16s ease;
-}
-
-.promo-card__btn:hover {
-  filter: brightness(1.04);
-  transform: translateY(-1px);
-}
-
 .sidebar-backdrop {
   position: fixed;
   inset: 0;
@@ -552,17 +488,13 @@ details[open] > .sidebar-nav__link .sidebar-nav__chevron {
   width: 245px;
 }
 
-/* Sub-bar (second search pill on desktop + filter/grid buttons on mobile) */
+/* Sub-bar (filter/grid view buttons) */
 .menu-subbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   margin-bottom: 22px;
-}
-
-.search-pill--sub {
-  width: 220px;
 }
 
 .menu-view-controls {
@@ -630,12 +562,6 @@ details[open] > .sidebar-nav__link .sidebar-nav__chevron {
   border-color: var(--primary, #7ac143);
   color: #ffffff;
   font-weight: 700;
-}
-
-.menu-intro {
-  margin: 0 0 18px;
-  color: #6b747a;
-  font-size: 14px;
 }
 
 /* ==========================================================================
@@ -910,81 +836,6 @@ details[open] > .sidebar-nav__link .sidebar-nav__chevron {
   color: #c81e24;
 }
 
-/* Reviewers Summary Card (Shown on Mobile just like the left panel of the reference image) */
-.reviewers-card {
-  display: none;
-  margin-top: 22px;
-  background: #ffffff;
-  border-radius: 20px;
-  padding: 18px 20px;
-  box-shadow: 0 6px 20px rgba(24, 34, 26, 0.04);
-}
-
-.reviewers-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.reviewers-card__title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: #1b221d;
-}
-
-.reviewers-card__meta {
-  font-size: 12px;
-  color: #8c959a;
-}
-
-.reviewers-card__body {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.reviewers-avatars {
-  display: flex;
-  align-items: center;
-}
-
-.reviewer-dot {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2px solid #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: #ffffff;
-  margin-inline-start: -8px;
-}
-
-.reviewer-dot:first-child {
-  margin-inline-start: 0;
-}
-
-.reviewer-dot--1 { background: #7ac143; }
-.reviewer-dot--2 { background: #4ca6a8; }
-.reviewer-dot--3 { background: #e07a5f; }
-.reviewer-dot--more { background: #eef4ec; color: #475448; }
-
-.reviewers-score {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-}
-
-.reviewers-score__stars {
-  color: #f59e0b;
-  letter-spacing: 1px;
-}
-
 .empty-menu {
   padding: 36px 20px;
   text-align: center;
@@ -1111,21 +962,19 @@ details[open] > .sidebar-nav__link .sidebar-nav__chevron {
     padding: 14px 20px 36px;
   }
 
-  .search-pill--top {
-    display: none;
+  .menu-header {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
   }
 
-  .menu-header {
-    margin-bottom: 14px;
+  .search-pill--top {
+    width: 100%;
+    order: 2;
   }
 
   .menu-subbar {
     margin-bottom: 18px;
-  }
-
-  .search-pill--sub {
-    flex: 1;
-    width: auto;
   }
 }
 
@@ -1210,10 +1059,6 @@ details[open] > .sidebar-nav__link .sidebar-nav__chevron {
   .dish-add__plus {
     line-height: 1;
     font-weight: 700;
-  }
-
-  .reviewers-card {
-    display: block;
   }
 }
 

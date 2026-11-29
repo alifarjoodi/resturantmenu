@@ -91,10 +91,7 @@ function sidebarHtml(ctx, categories = []) {
   if (!settings.showNavigation) return '';
   const brandName = site.branding?.displayName || site.name || 'Savory';
   const homeUrl = pathFor(site, locale, '/');
-  const promoHref = safeUrl(settings.promoHref) || pathFor(site, locale, '/posts');
   const navList = navigationView(ctx, ctx.headerNavItems || [], categories);
-  const promoTitle = settings.promoTitle || 'Share your own recipe';
-  const promoCta = settings.promoCta || 'Upload Now';
 
   return `<aside class="app-sidebar" id="app-sidebar" aria-label="${e(ctx.t.menuLabel)}">
     <div class="app-sidebar__head">
@@ -102,15 +99,6 @@ function sidebarHtml(ctx, categories = []) {
       <button type="button" class="icon-circle app-sidebar__close" data-action="close-drawer" aria-label="${e(ctx.t.close)}">×</button>
     </div>
     <nav class="sidebar-nav" aria-label="${e(ctx.t.menuLabel)}">${navList}</nav>
-    ${settings.showPromoCard ? `<div class="promo-card">
-      <div class="promo-card__art" aria-hidden="true">
-        <img src="/public/dishes/promo-combo.webp" alt="" width="150" height="130" loading="lazy" decoding="async">
-      </div>
-      <div class="promo-card__box">
-        <p class="promo-card__title">${e(promoTitle)}</p>
-        <a class="promo-card__btn" href="${e(promoHref)}">${e(promoCta)}</a>
-      </div>
-    </div>` : ''}
   </aside>
   <div class="sidebar-backdrop" id="sidebar-backdrop" hidden data-action="close-drawer"></div>`;
 }
@@ -211,25 +199,6 @@ export async function renderHome(ctx, page) {
         </div>`
       : '');
 
-  const reviewersBar = settings.showReviewers ? `<section class="reviewers-card" aria-label="${e(t.reviewers)}">
-    <div class="reviewers-card__head">
-      <h2 class="reviewers-card__title">${e(t.reviewers)}</h2>
-      <span class="reviewers-card__meta">${e(t.overallRating)}</span>
-    </div>
-    <div class="reviewers-card__body">
-      <div class="reviewers-avatars" aria-hidden="true">
-        <span class="reviewer-dot reviewer-dot--1">S</span>
-        <span class="reviewer-dot reviewer-dot--2">A</span>
-        <span class="reviewer-dot reviewer-dot--3">M</span>
-        <span class="reviewer-dot reviewer-dot--more">+${e(formatNumber(24, locale))}</span>
-      </div>
-      <div class="reviewers-score">
-        <span class="reviewers-score__stars" aria-hidden="true">★★★★★</span>
-        <strong>${e(formatNumber(4.9, locale))}</strong>
-      </div>
-    </div>
-  </section>` : '';
-
   const home = `${ctx.demoBanner}
   <div class="savory-shell${settings.showNavigation ? '' : ' savory-shell--no-sidebar'}">
     ${sidebarHtml(ctx, categories)}
@@ -244,22 +213,16 @@ export async function renderHome(ctx, page) {
           </label>
         </div>
         <div class="menu-subbar">
-          <label class="search-pill search-pill--sub">
-            ${SEARCH_ICON}
-            <input type="search" id="menu-search-sub" data-menu-search placeholder="${e(t.searchMenuPlaceholder)}" aria-label="${e(t.search)}" autocomplete="off">
-          </label>
           <div class="menu-view-controls">
             <button type="button" class="view-btn" id="toggle-filter-pills" data-action="toggle-filters" aria-expanded="false" aria-label="${e(t.filterLabel)}">${FILTER_LINES_ICON}</button>
             <button type="button" class="view-btn is-active" id="toggle-layout-mode" data-action="toggle-layout" aria-pressed="false" aria-label="${e(t.gridViewLabel)}">${GRID_DOTS_ICON}</button>
           </div>
         </div>
         ${categoryPills}
-        ${grid?.intro ? `<p class="menu-intro">${e(grid.intro)}</p>` : ''}
         <section class="menu-section" aria-labelledby="menu-title">
           <div class="menu-grid" id="menu-grid">${cards || `<p class="empty-menu">${e(t.emptyMenu)}</p>`}</div>
           <p class="empty-menu" id="empty-filter-msg" hidden>${e(t.emptyFilter)}</p>
         </section>
-        ${reviewersBar}
       </main>
       ${await renderExtraBlocks(ctx, blocks, grid)}
       ${ctx.footerHtml}

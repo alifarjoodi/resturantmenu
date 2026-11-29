@@ -75,8 +75,9 @@
       return;
     }
     if (event.target.closest('[data-action="focus-search"]')) {
-      const subInput = document.getElementById('menu-search-sub') || document.getElementById('menu-search-top');
-      subInput?.focus();
+      const searchInput = document.getElementById('menu-search-top');
+      searchInput?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      searchInput?.focus();
     }
   });
 
