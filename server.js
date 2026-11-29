@@ -22,6 +22,7 @@ const staticFiles = new Map([
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ['/cms.css', ['cms.css', 'text/css; charset=utf-8']],
   ['/money.js', ['money.js', 'text/javascript; charset=utf-8']],
+  ['/gsap.min.js', ['node_modules/gsap/dist/gsap.min.js', 'text/javascript; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
 ]);
 const mime = {

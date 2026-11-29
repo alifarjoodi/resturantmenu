@@ -174,7 +174,7 @@ export const demoSite = {
   branding: { displayName: 'Savory', tagline: 'Fresh & Savory Kitchen' },
   store: { currency: 'USD', paymentProvider: 'bank' },
   media: { origin: 'https://savory.example', basePath: '/api/media/file' },
-  theme: { primary: '#7ac143', accent: '#e51b23', background: '#f1f4f1', foreground: '#1e2420', radius: 'lg', lineHeight: 1.8 },
+  theme: { primary: '#7ac143', accent: '#e51b23', background: '#f7f5fb', foreground: '#242233', radius: 'lg', lineHeight: 1.8 },
   themeRuntime: { theme: { key: 'savory-box-menu' }, settings: {}, bindings: {} },
   blocks: ['content', 'mediaBlock', 'cta', 'features', 'testimonials', 'faq', 'contact', 'formBlock', 'productGrid', 'pricing', 'logos'],
   paymentMethods: [],

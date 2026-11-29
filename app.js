@@ -21,8 +21,56 @@
   const checkout = document.getElementById('checkout-dialog');
   const form = document.getElementById('checkout-form');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const gsap = window.gsap;
   const liveStatus = document.getElementById('action-status');
   const storageKey = `savory-menu:favourites:${data.siteKey}`;
+  const canAnimate = () => Boolean(gsap && !reduceMotion.matches);
+
+  function animateReveal(elements, options = {}) {
+    const targets = [...(elements || [])].filter(Boolean);
+    if (!targets.length || !canAnimate()) return;
+    gsap.killTweensOf(targets);
+    gsap.fromTo(targets,
+      { opacity: 0, y: options.y ?? 18, scale: options.scale ?? 0.985 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: options.duration ?? 0.42,
+        stagger: options.stagger ?? 0.045,
+        ease: options.ease ?? 'power3.out',
+        clearProps: 'transform,opacity,visibility',
+      },
+    );
+  }
+
+  function animateDialogIn(dialog) {
+    const panel = dialog?.querySelector('.detail__sheet, .checkout__panel');
+    if (!panel || !canAnimate()) return;
+    gsap.killTweensOf(panel);
+    gsap.fromTo(panel,
+      { opacity: 0, y: 16, scale: 0.98 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: 'power3.out', clearProps: 'transform,opacity,visibility' },
+    );
+  }
+
+  function animateDialogOut(dialog, done) {
+    const panel = dialog?.querySelector('.detail__sheet, .checkout__panel');
+    if (!panel || !canAnimate()) { done(); return; }
+    gsap.killTweensOf(panel);
+    gsap.to(panel, {
+      opacity: 0,
+      y: 10,
+      scale: 0.99,
+      duration: 0.18,
+      ease: 'power2.in',
+      overwrite: true,
+      onComplete: () => {
+        gsap.set(panel, { clearProps: 'transform,opacity,visibility' });
+        done();
+      },
+    });
+  }
 
   let favourites = null;
   try {
@@ -39,6 +87,7 @@
   let activeIndex = null;
   let closeTimer = 0;
   let closing = false;
+  let checkoutClosing = false;
   let submitting = false;
   let detailTrigger = null;
   let checkoutTrigger = null;
@@ -87,12 +136,48 @@
   const emptyFilterMsg = document.getElementById('empty-filter-msg');
   const categoryPillsWrap = document.getElementById('category-pills');
 
+  if (canAnimate()) {
+    const heading = document.querySelector('.menu-header, .content-page__head');
+    const controls = document.querySelector('.menu-subbar');
+    const cards = [...document.querySelectorAll('.menu-grid .dish-card, .cms-grid .cms-card')];
+    const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    if (heading) intro.fromTo(heading,
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.48, clearProps: 'transform,opacity,visibility' },
+      0,
+    );
+    if (controls) intro.fromTo(controls,
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.38, clearProps: 'transform,opacity,visibility' },
+      0.08,
+    );
+    if (cards.length) intro.fromTo(cards,
+      { opacity: 0, y: 24, scale: 0.975 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.055, clearProps: 'transform,opacity,visibility' },
+      heading ? 0.13 : 0,
+    );
+  }
+
+  if (gsap) document.querySelectorAll('.dish-card').forEach((card) => {
+    const plate = card.querySelector('.dish-plate');
+    if (!plate) return;
+    card.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch' || !canAnimate()) return;
+      gsap.to(plate, { scale: 1.055, y: -2, duration: 0.42, ease: 'power2.out', overwrite: 'auto' });
+    });
+    card.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'touch' || !canAnimate()) return;
+      gsap.to(plate, { scale: 1, y: 0, duration: 0.32, ease: 'power2.out', overwrite: 'auto' });
+    });
+  });
+
   function applyFilter() {
     if (!menuGrid) return;
     const cards = [...menuGrid.querySelectorAll('.dish-card')];
     if (!cards.length) return;
     const q = searchQuery.trim().toLowerCase();
     let visibleCount = 0;
+    const entering = [];
     cards.forEach((card) => {
       const idx = Number(card.dataset.productIndex);
       const prod = products[idx];
@@ -103,10 +188,15 @@
       const matchCat = !activeCategory
         || (activeCategory === '__favorites__' ? (prod && favourites.has(prod.id)) : card.dataset.category === activeCategory);
       const show = matchQuery && matchCat;
+      const wasHidden = card.hidden;
       card.hidden = !show;
-      if (show) visibleCount += 1;
+      if (show) {
+        visibleCount += 1;
+        if (wasHidden) entering.push(card);
+      }
     });
     if (emptyFilterMsg) emptyFilterMsg.hidden = visibleCount > 0;
+    if (entering.length) animateReveal(entering, { y: 12, scale: 0.99, duration: 0.32, stagger: 0.04 });
   }
 
   searchInputs.forEach((input) => {
@@ -189,6 +279,13 @@
     });
   }
   function pop(button) {
+    if (canAnimate()) {
+      gsap.fromTo(button,
+        { scale: 0.78 },
+        { scale: 1, duration: 0.4, ease: 'back.out(3)', clearProps: 'transform' },
+      );
+      return;
+    }
     button.classList.remove('is-pop');
     void button.offsetWidth;
     button.classList.add('is-pop');
@@ -291,7 +388,9 @@
     const bar = document.getElementById('cart-bar');
     if (!bar) return;
     const count = cartCount();
+    const wasHidden = bar.hidden;
     bar.hidden = count === 0;
+    if (count > 0 && wasHidden) animateReveal([bar], { y: 16, scale: 0.98, duration: 0.34, stagger: 0 });
     const countNode = document.getElementById('cart-count');
     const totalNode = document.getElementById('cart-total');
     if (countNode) countNode.textContent = new Intl.NumberFormat(locale === 'fa' ? 'fa-IR' : locale).format(count);
@@ -507,18 +606,31 @@
 
   function openDetail(index, trigger) {
     if (!products[index]) return;
+    if (gsap) gsap.killTweensOf(detail.querySelector('.detail__sheet'));
     clearTimeout(closeTimer); closing = false; detail.classList.remove('is-closing');
     detailTrigger = trigger;
     fill(index);
-    if (!detail.open) detail.showModal();
+    if (!detail.open) {
+      detail.showModal();
+      animateDialogIn(detail);
+    }
     document.body.classList.add('has-dialog');
     $('.detail__close').focus({ preventScroll: true });
   }
 
   function closeDetail(immediate = false) {
     if (!detail.open || closing) return;
-    if (immediate) { detail.close(); return; }
-    closing = true; detail.classList.add('is-closing');
+    if (immediate) {
+      if (gsap) gsap.killTweensOf(detail.querySelector('.detail__sheet'));
+      detail.close();
+      return;
+    }
+    closing = true;
+    if (canAnimate()) {
+      animateDialogOut(detail, () => detail.close());
+      return;
+    }
+    detail.classList.add('is-closing');
     closeTimer = setTimeout(() => detail.close(), reduceMotion.matches ? 150 : 280);
   }
 
@@ -528,6 +640,11 @@
   detail.addEventListener('close', () => {
     if (detail.open) return;
     closing = false; detail.classList.remove('is-closing');
+    const panel = detail.querySelector('.detail__sheet');
+    if (gsap && panel) {
+      gsap.killTweensOf(panel);
+      gsap.set(panel, { clearProps: 'transform,opacity,visibility' });
+    }
     if (!checkout.open) document.body.classList.remove('has-dialog');
     if (!checkout.open && detailTrigger?.isConnected) detailTrigger.focus({ preventScroll: true });
   });
@@ -635,6 +752,7 @@
     form.querySelector('[type="submit"]').disabled = data.demo || submitting;
     form.querySelector('[type="submit"]').textContent = data.demo ? t.demoCheckout : t.submit;
     checkout.showModal();
+    animateDialogIn(checkout);
     document.body.classList.add('has-dialog');
     form.elements.name.focus({ preventScroll: true });
   }
@@ -677,7 +795,7 @@
     form.querySelector('[type="submit"]').disabled = data.demo || submitting;
     form.querySelector('[type="submit"]').textContent = data.demo ? t.demoCheckout : t.submit;
     if (detail.open) detail.close();
-    checkout.showModal(); document.body.classList.add('has-dialog');
+    checkout.showModal(); animateDialogIn(checkout); document.body.classList.add('has-dialog');
     form.elements.name.focus({ preventScroll: true });
   }
 
@@ -725,11 +843,23 @@
     }
   });
 
-  function closeCheckout() { if (!submitting) checkout.close(); }
+  function closeCheckout() {
+    if (submitting || checkoutClosing || !checkout.open) return;
+    checkoutClosing = true;
+    animateDialogOut(checkout, () => {
+      if (checkout.open) checkout.close();
+    });
+  }
   checkout.querySelector('.checkout__close').addEventListener('click', closeCheckout);
   checkout.addEventListener('cancel', (event) => { event.preventDefault(); closeCheckout(); });
   checkout.addEventListener('click', (event) => { if (event.target === checkout) closeCheckout(); });
   checkout.addEventListener('close', () => {
+    checkoutClosing = false;
+    const panel = checkout.querySelector('.checkout__panel');
+    if (gsap && panel) {
+      gsap.killTweensOf(panel);
+      gsap.set(panel, { clearProps: 'transform,opacity,visibility' });
+    }
     document.body.classList.remove('has-dialog');
     if (checkoutTrigger?.isConnected) checkoutTrigger.focus({ preventScroll: true });
     else if (cartTrigger?.isConnected) cartTrigger.focus({ preventScroll: true });

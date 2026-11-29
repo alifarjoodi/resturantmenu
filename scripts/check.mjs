@@ -56,9 +56,13 @@ const copyLine = dockerfile.split('\n').find((line) => line.includes(' app.js ')
 assert.ok(copyLine, 'Dockerfile must copy the browser assets');
 const { staticFilesList } = await import('../src/assets.js');
 for (const file of staticFilesList) {
-  assert.ok((await access(file).then(() => true, () => false)), `${file} is served but missing from the build context`);
-  assert.ok(copyLine.includes(` ${file} `), `Dockerfile does not copy ${file}`);
+  const source = file === 'gsap.min.js' ? 'node_modules/gsap/dist/gsap.min.js' : file;
+  assert.ok((await access(source).then(() => true, () => false)), `${file} is served but its source is missing`);
+  if (file !== 'gsap.min.js') assert.ok(copyLine.includes(` ${file} `), `Dockerfile does not copy ${file}`);
 }
+const packageJson = JSON.parse(await readFile('package.json', 'utf8'));
+assert.ok(packageJson.dependencies?.gsap, 'GSAP must be installed as a production dependency');
+assert.ok(dockerfile.includes('npm ci --omit=dev'), 'Docker must install production dependencies before serving GSAP');
 
 for (const type of ['store', 'business', 'portfolio']) assert.ok(blockSlugsForSiteType(type).length);
 await access('public/fonts/LICENSE');

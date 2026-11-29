@@ -66,6 +66,20 @@ try {
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.screenshot({ path: 'test-results/desktop-fa.png', fullPage: true });
 
+  // The normal-motion experience loads GSAP locally and uses it for the dialog lifecycle.
+  const motionPage = await browser.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'no-preference' });
+  const motionErrors = [];
+  motionPage.on('pageerror', (error) => motionErrors.push(error.message));
+  await motionPage.goto(base);
+  assert.match(await motionPage.evaluate(() => window.gsap?.version || ''), /^3\./);
+  await motionPage.waitForTimeout(750);
+  await motionPage.locator('.item').first().click();
+  await motionPage.locator('#item-detail[open]').waitFor();
+  await motionPage.waitForTimeout(450);
+  assert.deepEqual(motionErrors, []);
+  await motionPage.keyboard.press('Escape');
+  await motionPage.locator('#item-detail').waitFor({ state: 'hidden' });
+
   const checkout = await page.request.post(`${base}/api/checkout`, { data: {} });
   assert.equal(checkout.status(), 403);
   assert.deepEqual(errors, []);
