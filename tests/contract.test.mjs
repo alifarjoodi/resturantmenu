@@ -235,6 +235,9 @@ test('browser assets are versioned by content hash and all served files exist', 
   const html = await (await fetch(`${base}/`)).text();
   for (const file of staticFilesList) assert.ok(html.includes(`${asset(file)}`), `${file} must carry version`);
   assert.equal((await fetch(`${base}/app.js?v=${assetVersion}`)).status, 200);
+  const gsap = await fetch(`${base}/gsap.min.js?v=${assetVersion}`);
+  assert.equal(gsap.status, 200);
+  assert.match(await gsap.text(), /GreenSock|version/);
 });
 
 test('CMS proxy allowlist keeps health/revalidation local and staff collections private', () => {

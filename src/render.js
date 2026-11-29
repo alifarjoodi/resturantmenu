@@ -66,7 +66,7 @@ export function shell(ctx, content, { title, description = '', bodyClass = '', n
   const alternates = (ctx.alternates ?? []).map((a) => `<link rel="alternate" hreflang="${e(a.locale)}" href="${e(origin + a.path)}">`).join('');
   const typoCss = typographyCss(manifest.settings, site.themeRuntime?.settings);
   const head = `<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="${e(/^#[0-9a-f]{3,6}$/i.test(site.theme?.background || '') ? site.theme.background : '#f1f4f1')}">
+    <meta name="theme-color" content="${e(/^#[0-9a-f]{3,6}$/i.test(site.theme?.background || '') ? site.theme.background : '#f7f5fb')}">
     <title>${e(pageTitle)}</title><meta name="description" content="${e(description)}">
     ${noindex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="${e(url)}">${alternates}`}
     <meta property="og:title" content="${e(pageTitle)}"><meta property="og:description" content="${e(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${e(url)}">
@@ -74,7 +74,7 @@ export function shell(ctx, content, { title, description = '', bodyClass = '', n
     ${favicon ? `<link rel="icon" href="${e(favicon)}">` : ''}
     <link rel="preload" href="/public/fonts/vazirmatn-${locale === 'fa' ? 'arabic' : 'latin'}-400-normal.woff" as="font" type="font/woff" crossorigin>
     <link rel="stylesheet" href="${asset('style.css')}"><link rel="stylesheet" href="${asset('cms.css')}">
-    <style>${themeCss(site.theme)}${typoCss ? `\n${typoCss}` : ''}</style><script src="${asset('money.js')}"></script><script src="${asset('app.js')}" defer></script>
+    <style>${themeCss(site.theme)}${typoCss ? `\n${typoCss}` : ''}</style><script src="${asset('money.js')}"></script><script src="${asset('gsap.min.js')}" defer></script><script src="${asset('app.js')}" defer></script>
     ${jsonLd ? `<script type="application/ld+json">${jsonScript(jsonLd)}</script>` : ''}`;
   return template.replace('{{HEAD}}', head).replace('{{LANG}}', e(locale)).replace('{{DIR}}', dirFor(locale)).replace('{{BODY_CLASS}}', e(bodyClass)).replace('{{CONTENT}}', content);
 }
@@ -96,7 +96,7 @@ function sidebarHtml(ctx, categories = []) {
   return `<aside class="app-sidebar" id="app-sidebar" aria-label="${e(ctx.t.menuLabel)}">
     <div class="app-sidebar__head">
       <a class="brand-logo" href="${e(homeUrl)}">${brandLogoHtml(site, brandName)}</a>
-      <button type="button" class="icon-circle app-sidebar__close" data-action="close-drawer" aria-label="${e(ctx.t.close)}">×</button>
+      <button type="button" class="ui-button ui-button--ghost icon-circle app-sidebar__close" data-action="close-drawer" aria-label="${e(ctx.t.close)}">×</button>
     </div>
     <nav class="sidebar-nav" aria-label="${e(ctx.t.menuLabel)}">${navList}</nav>
   </aside>
@@ -111,9 +111,9 @@ function mobileTopbarHtml(ctx) {
   return `<header class="mobile-topbar">
     <a class="mobile-topbar__brand" href="${e(homeUrl)}" aria-label="${e(brandName)}">${savoryHexLogoHtml()}</a>
     <div class="mobile-topbar__actions">
-      <button type="button" class="icon-circle" data-action="focus-search" aria-label="${e(t.search)}">${SEARCH_ICON}</button>
-      <a class="icon-circle" href="${e(searchUrl)}" aria-label="${e(t.navNotification)}">${BELL_ICON}</a>
-      <button type="button" class="icon-circle" data-action="open-drawer" aria-label="${e(t.openMenuLabel)}" aria-controls="app-sidebar" aria-expanded="false">${MENU_BARS_ICON}</button>
+      <button type="button" class="ui-button ui-button--outline icon-circle" data-action="focus-search" aria-label="${e(t.search)}">${SEARCH_ICON}</button>
+      <a class="ui-button ui-button--outline icon-circle" href="${e(searchUrl)}" aria-label="${e(t.navNotification)}">${BELL_ICON}</a>
+      <button type="button" class="ui-button ui-button--outline icon-circle" data-action="open-drawer" aria-label="${e(t.openMenuLabel)}" aria-controls="app-sidebar" aria-expanded="false">${MENU_BARS_ICON}</button>
     </div>
   </header>`;
 }
@@ -126,20 +126,21 @@ export function renderCard(p, index, ctx, showBuyButton = true) {
   const discountChip = p.discountBadge
     ? `<span class="dish-badge dish-badge--${e(p.tone)}">${e(p.discountBadge)}</span>`
     : `<span class="dish-badge dish-badge--empty" aria-hidden="true"></span>`;
+  const addVariant = addSolid ? 'ui-button--primary dish-add--solid' : 'ui-button--outline';
   const favBtn = settings.showFavorites
-    ? `<button class="dish-fav${favDefault ? ' is-on' : ''}" type="button" data-action="favorite" data-index="${index}" data-default-fav="${favDefault ? '1' : '0'}" aria-pressed="${favDefault ? 'true' : 'false'}" aria-label="${e(`${favDefault ? t.removeFavorite : t.favorite}: ${p.title}`)}">${HEART_OUTLINE}${HEART_SOLID}</button>`
+    ? `<button class="ui-button ui-button--ghost dish-fav${favDefault ? ' is-on' : ''}" type="button" data-action="favorite" data-index="${index}" data-default-fav="${favDefault ? '1' : '0'}" aria-pressed="${favDefault ? 'true' : 'false'}" aria-label="${e(`${favDefault ? t.removeFavorite : t.favorite}: ${p.title}`)}">${HEART_OUTLINE}${HEART_SOLID}</button>`
     : '';
 
   let ctaMarkup = '';
   if (p.stock === 0 || p.state === 'sold_out' || p.state === 'unavailable') {
     ctaMarkup = `<span class="stock-label">${e(t.soldOut)}</span>`;
   } else if (p.externalUrl) {
-    ctaMarkup = `<a class="dish-add${addSolid ? ' dish-add--solid' : ''}" href="${e(p.externalUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${e(p.buttonText || t.external)}"><span class="dish-add__plus">+</span><span class="dish-add__text">${e(p.buttonText || t.addBtn)}</span></a>`;
+    ctaMarkup = `<a class="ui-button ${addVariant} dish-add" href="${e(p.externalUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${e(p.buttonText || t.external)}"><span class="dish-add__plus">+</span><span class="dish-add__text">${e(p.buttonText || t.addBtn)}</span></a>`;
   } else if (p.canBuy && showBuyButton) {
-    ctaMarkup = `<button class="dish-add${addSolid ? ' dish-add--solid' : ''}" type="button" data-action="cart" data-index="${index}" aria-label="${e(`${t.order}: ${p.title}`)}"><span class="dish-add__plus">+</span><span class="dish-add__text">${e(t.addBtn)}</span></button>`;
+    ctaMarkup = `<button class="ui-button ${addVariant} dish-add" type="button" data-action="cart" data-index="${index}" aria-label="${e(`${t.order}: ${p.title}`)}"><span class="dish-add__plus">+</span><span class="dish-add__text">${e(t.addBtn)}</span></button>`;
   }
 
-  return `<article class="cell dish-card dish-card--${e(p.tone)}" data-product-index="${index}" data-category="${e(p.category)}" data-title="${e(p.title.toLowerCase())}" data-summary="${e((p.summary || '').toLowerCase())}">
+  return `<article class="cell dish-card ui-card dish-card--${e(p.tone)}" data-product-index="${index}" data-category="${e(p.category)}" data-title="${e(p.title.toLowerCase())}" data-summary="${e((p.summary || '').toLowerCase())}">
     <div class="dish-card__top">
       ${discountChip}
       ${favBtn}
@@ -192,14 +193,14 @@ export async function renderHome(ctx, page) {
 
   const categoryPills = categories.length > 1
     ? `<div class="category-pills" id="category-pills" role="tablist" aria-label="${e(t.filterLabel)}" hidden>
-        <button type="button" class="category-pill is-active" data-category-pill="" role="tab" aria-selected="true">${e(t.allCategories)}</button>
-        ${settings.showFavorites ? `<button type="button" class="category-pill" data-category-pill="__favorites__" role="tab" aria-selected="false">♥ ${e(t.favoritesOnly)}</button>` : ''}
-        ${categories.map((cat) => `<button type="button" class="category-pill" data-category-pill="${e(cat)}" role="tab" aria-selected="false">${e(cat)}</button>`).join('')}
+        <button type="button" class="ui-button ui-button--outline category-pill is-active" data-category-pill="" role="tab" aria-selected="true">${e(t.allCategories)}</button>
+        ${settings.showFavorites ? `<button type="button" class="ui-button ui-button--outline category-pill" data-category-pill="__favorites__" role="tab" aria-selected="false">♥ ${e(t.favoritesOnly)}</button>` : ''}
+        ${categories.map((cat) => `<button type="button" class="ui-button ui-button--outline category-pill" data-category-pill="${e(cat)}" role="tab" aria-selected="false">${e(cat)}</button>`).join('')}
       </div>`
     : (settings.showFavorites
       ? `<div class="category-pills" id="category-pills" hidden>
-          <button type="button" class="category-pill is-active" data-category-pill="">${e(t.allCategories)}</button>
-          <button type="button" class="category-pill" data-category-pill="__favorites__">♥ ${e(t.favoritesOnly)}</button>
+          <button type="button" class="ui-button ui-button--outline category-pill is-active" data-category-pill="">${e(t.allCategories)}</button>
+          <button type="button" class="ui-button ui-button--outline category-pill" data-category-pill="__favorites__">♥ ${e(t.favoritesOnly)}</button>
         </div>`
       : '');
 
@@ -211,15 +212,15 @@ export async function renderHome(ctx, page) {
       <main class="poster menu-board" aria-label="${e(brandName)}" data-menu-count="${views.length}">
         <div class="menu-header">
           <h1 class="page-title menu-heading" id="menu-title"><span>${e(menuTitle)}</span>${emoji}</h1>
-          <label class="search-pill search-pill--top">
+          <label class="search-pill search-pill--top ui-field">
             ${SEARCH_ICON}
-            <input type="search" id="menu-search-top" data-menu-search placeholder="${e(t.searchMenuPlaceholder)}" aria-label="${e(t.search)}" autocomplete="off">
+            <input class="ui-input" type="search" id="menu-search-top" data-menu-search placeholder="${e(t.searchMenuPlaceholder)}" aria-label="${e(t.search)}" autocomplete="off">
           </label>
         </div>
         <div class="menu-subbar">
           <div class="menu-view-controls">
-            <button type="button" class="view-btn" id="toggle-filter-pills" data-action="toggle-filters" aria-expanded="false" aria-label="${e(t.filterLabel)}">${FILTER_LINES_ICON}</button>
-            <button type="button" class="view-btn is-active" id="toggle-layout-mode" data-action="toggle-layout" aria-pressed="false" aria-label="${e(t.gridViewLabel)}">${GRID_DOTS_ICON}</button>
+            <button type="button" class="ui-button ui-button--outline view-btn" id="toggle-filter-pills" data-action="toggle-filters" aria-expanded="false" aria-label="${e(t.filterLabel)}">${FILTER_LINES_ICON}</button>
+            <button type="button" class="ui-button ui-button--outline view-btn is-active" id="toggle-layout-mode" data-action="toggle-layout" aria-pressed="false" aria-label="${e(t.gridViewLabel)}">${GRID_DOTS_ICON}</button>
           </div>
         </div>
         ${categoryPills}
@@ -265,10 +266,10 @@ export function detailHtml(ctx) {
   const t = ctx.t;
   const name = ctx.site.branding?.displayName || ctx.site.name || 'Savory';
   return `<dialog class="detail" id="item-detail" aria-labelledby="detail-name" aria-describedby="detail-desc">
-    <div class="detail__sheet">
+    <div class="ui-card detail__sheet">
       <div class="detail__topbar">
         <p class="detail__brand">${savoryHexLogoHtml()}<span>${e(name)}</span></p>
-        <button class="detail__close" type="button" aria-label="${e(t.close)}">
+        <button class="ui-button ui-button--ghost detail__close" type="button" aria-label="${e(t.close)}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
         </button>
       </div>
@@ -289,7 +290,7 @@ export function detailHtml(ctx) {
             <div class="detail__stat" data-stat="prepTime"><span class="detail__stat-label">${e(t.prepTime)}</span><span class="detail__stat-value" data-field="prepTime"></span></div>
             <div class="detail__stat" data-stat="calories"><span class="detail__stat-label">${e(t.calories)}</span><span class="detail__stat-value" data-field="calories"></span></div>
           </div>
-          <div class="detail__variation" hidden><label for="detail-variation">${e(t.variation)}</label><select id="detail-variation"></select></div>
+          <div class="detail__variation" hidden><label for="detail-variation">${e(t.variation)}</label><select class="ui-input" id="detail-variation"></select></div>
           <div class="detail__modifiers" id="detail-modifiers" hidden></div>
           <div class="detail__purchase">
             <div class="detail__qty" id="detail-qty" hidden>
@@ -302,7 +303,7 @@ export function detailHtml(ctx) {
               <s class="detail__compare" hidden></s>
               <span class="detail__price-note">${e(t.perDish)}</span>
             </p>
-            <button class="detail__cta" type="button"><span>${e(t.order)}</span>${ARROW_ICON}</button>
+            <button class="ui-button ui-button--primary detail__cta" type="button"><span>${e(t.order)}</span>${ARROW_ICON}</button>
           </div>
           <p class="detail__modifier-error" role="alert" hidden></p>
           <a class="detail__permalink" href="#">${e(t.viewProduct)}</a>
@@ -318,7 +319,7 @@ export function cartBarHtml(ctx) {
   if (!ctx.cafe) return '';
   const t = ctx.t;
   return `<div class="cart-bar" id="cart-bar" hidden>
-    <button class="cart-bar__button" type="button" data-action="open-cart">
+    <button class="ui-button ui-button--primary cart-bar__button" type="button" data-action="open-cart">
       <span class="cart-bar__count" id="cart-count">0</span>
       <span class="cart-bar__label">${e(t.viewOrder)}</span>
       <strong class="cart-bar__total" id="cart-total"></strong>
@@ -328,10 +329,10 @@ export function cartBarHtml(ctx) {
 
 export function checkoutHtml(ctx) {
   const t = ctx.t;
-  const field = (name, label, type = 'text', extra = '') => `<label class="checkout-field">${e(label)}<input name="${name}" type="${type}" ${extra}></label>`;
+  const field = (name, label, type = 'text', extra = '') => `<label class="checkout-field">${e(label)}<input class="ui-input" name="${name}" type="${type}" ${extra}></label>`;
   return `<dialog class="checkout" id="checkout-dialog" aria-labelledby="checkout-title">
-    <div class="checkout__panel">
-      <button type="button" class="checkout__close" aria-label="${e(t.close)}">×</button>
+    <div class="ui-card checkout__panel">
+      <button type="button" class="ui-button ui-button--ghost checkout__close" aria-label="${e(t.close)}">×</button>
       <p class="checkout__eyebrow">${e(ctx.site.branding?.displayName || ctx.site.name || 'Savory')}</p>
       <h2 id="checkout-title">${e(t.checkoutTitle)}</h2>
       <div class="checkout__summary"><span id="checkout-product"></span><strong id="checkout-price"></strong></div>
@@ -340,21 +341,21 @@ export function checkoutHtml(ctx) {
       <form id="checkout-form" data-honeypot="absent">
         ${/* Deliberately NO `company` input: CMS treats `company` as its anti-bot honeypot
              and silently returns 200 without creating an order when mobile browsers autofill it. */ ''}
-        <label class="checkout-field" id="checkout-variation-field" hidden>${e(t.variation)}<select name="variation" id="checkout-variation"></select></label>
+        <label class="checkout-field" id="checkout-variation-field" hidden>${e(t.variation)}<select class="ui-input" name="variation" id="checkout-variation"></select></label>
         <div class="checkout-fields">
-          <label class="checkout-field">${e(t.name)}<input name="name" type="text" required maxlength="200" autocomplete="name"></label>
-          <label class="checkout-field">${e(t.phone)}<input name="phone" type="tel" required inputmode="tel" autocomplete="tel" dir="ltr" placeholder="09121234567"></label>
-          <label class="checkout-field" id="checkout-quantity-field">${e(t.quantity)}<input name="quantity" type="number" required min="1" max="99" value="1" inputmode="numeric"></label>
+          <label class="checkout-field">${e(t.name)}<input class="ui-input" name="name" type="text" required maxlength="200" autocomplete="name"></label>
+          <label class="checkout-field">${e(t.phone)}<input class="ui-input" name="phone" type="tel" required inputmode="tel" autocomplete="tel" dir="ltr" placeholder="09121234567"></label>
+          <label class="checkout-field" id="checkout-quantity-field">${e(t.quantity)}<input class="ui-input" name="quantity" type="number" required min="1" max="99" value="1" inputmode="numeric"></label>
           ${field('email', t.email, 'email', 'autocomplete="email" dir="ltr" maxlength="254"')}
         </div>
         <fieldset class="checkout-methods checkout-service" id="checkout-service" hidden><legend>${e(t.serviceMode)}</legend><div id="service-modes"></div></fieldset>
         <fieldset class="checkout-methods checkout-service" id="checkout-payment-choice" hidden><legend>${e(t.payment)}</legend><div id="payment-choices"></div></fieldset>
-        <label class="checkout-field" id="checkout-coupon-field">${e(t.coupon)}<input name="couponCode" type="text" maxlength="80" autocomplete="off"></label>
-        <label class="checkout-field">${e(t.note)}<textarea name="note" rows="2" maxlength="500"></textarea></label>
+        <label class="checkout-field" id="checkout-coupon-field">${e(t.coupon)}<input class="ui-input" name="couponCode" type="text" maxlength="80" autocomplete="off"></label>
+        <label class="checkout-field">${e(t.note)}<textarea class="ui-input" name="note" rows="2" maxlength="500"></textarea></label>
         <fieldset class="checkout-methods" hidden><legend>${e(t.payment)}</legend><div id="payment-methods"></div></fieldset>
         <p class="checkout__secure">${e(t.secure)}</p>
         <p id="checkout-error" role="alert" hidden></p>
-        <button class="checkout__submit" type="submit"${ctx.demo ? ' disabled' : ''}>${e(ctx.demo ? t.demoCheckout : t.submit)}</button>
+        <button class="ui-button ui-button--primary checkout__submit" type="submit"${ctx.demo ? ' disabled' : ''}>${e(ctx.demo ? t.demoCheckout : t.submit)}</button>
       </form>
     </div>
   </dialog>`;

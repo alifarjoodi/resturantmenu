@@ -37,34 +37,53 @@
 }
 
 :root {
+  /* shadcn/ui-aligned semantic tokens for this server-rendered theme. */
+  --background: #f7f5fb;
+  --foreground: #242233;
+  --card: #ffffff;
+  --card-foreground: #242233;
+  --popover: #ffffff;
+  --popover-foreground: #242233;
   --primary: #7ac143;
+  --primary-foreground: #ffffff;
+  --secondary: #f0edff;
+  --secondary-foreground: #4d3e91;
+  --muted: #f3f1f8;
+  --muted-foreground: #777487;
   --accent: #e51b23;
-  --background: #f1f4f1;
-  --foreground: #1e2420;
-  --muted-fg: #8c959a;
-  --surface: #ffffff;
-  --border-soft: rgba(30, 36, 32, 0.06);
+  --accent-foreground: #ffffff;
+  --destructive: #dc4258;
+  --destructive-foreground: #ffffff;
+  --border: rgba(61, 52, 91, 0.12);
+  --input: rgba(61, 52, 91, 0.18);
+  --ring: rgba(109, 89, 206, 0.3);
+  --radius: 18px;
 
-  /* Pastel Box Palette (exact match to Savory reference) */
-  --pastel-pink: #fdebf3;
+  --muted-fg: var(--muted-foreground);
+  --surface: var(--card);
+  --border-soft: var(--border);
+  --card-shadow: 0 16px 42px rgba(54, 46, 85, 0.08);
+
+  /* Pastel Box Palette */
+  --pastel-pink: #fff0f5;
   --pastel-pink-chip: #f9d5e6;
-  --pastel-pink-chip-text: #d05891;
+  --pastel-pink-chip-text: #bd477c;
 
-  --pastel-cyan: #e8fbfa;
+  --pastel-cyan: #eafaff;
   --pastel-cyan-chip: #cef3f1;
-  --pastel-cyan-chip-text: #3ea39e;
+  --pastel-cyan-chip-text: #278e89;
 
-  --pastel-peach: #fdf1e8;
+  --pastel-peach: #fff3e8;
   --pastel-peach-chip: #fae0cd;
-  --pastel-peach-chip-text: #d17c45;
+  --pastel-peach-chip-text: #b96532;
 
-  --pastel-lime: #effae2;
+  --pastel-lime: #f1fae8;
   --pastel-lime-chip: #dcf3c3;
-  --pastel-lime-chip-text: #629f2d;
+  --pastel-lime-chip-text: #538a28;
 
-  --pastel-blue: #e7f3fe;
-  --pastel-blue-chip: #cde4fc;
-  --pastel-blue-chip-text: #4583c4;
+  --pastel-blue: #eff1ff;
+  --pastel-blue-chip: #dce1ff;
+  --pastel-blue-chip-text: #5366bd;
 
   /* Semantic Typography Tokens (driven by Eshobe responsiveFontSize) */
   --fs-page-title: 22px;
@@ -89,8 +108,15 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: var(--background, #f1f4f1);
-  color: var(--foreground, #1e2420);
+  background-color: var(--background, #f7f5fb);
+  background-image:
+    radial-gradient(ellipse at 2% 2%, rgba(255, 183, 208, 0.52) 0, transparent 34rem),
+    radial-gradient(ellipse at 98% 5%, rgba(185, 194, 255, 0.54) 0, transparent 37rem),
+    radial-gradient(ellipse at 92% 100%, rgba(164, 235, 206, 0.55) 0, transparent 40rem),
+    radial-gradient(ellipse at 9% 82%, rgba(255, 220, 166, 0.42) 0, transparent 36rem),
+    linear-gradient(135deg, #fff9f5 0%, #f8f6ff 52%, #f1fbf7 100%);
+  background-attachment: scroll;
+  color: var(--foreground, #242233);
   line-height: var(--line-height, 1.65);
   overflow-x: hidden;
 }
@@ -129,11 +155,11 @@ img {
 
 /* Demo mode notice */
 .demo-banner {
-  background: #232b24;
-  color: #e6f4dc;
+  background: linear-gradient(100deg, #38334f, #514279 54%, #6e5bb5);
+  color: #f9f7ff;
   font-size: 12px;
   text-align: center;
-  padding: 6px 14px;
+  padding: 7px 14px;
   letter-spacing: 0.01em;
 }
 
@@ -146,7 +172,7 @@ img {
   min-height: 100vh;
   max-width: 1560px;
   margin: 0 auto;
-  background: var(--background, #f1f4f1);
+  background: transparent;
 }
 
 .savory-shell--no-sidebar {
@@ -157,12 +183,15 @@ img {
    Left / Start Sidebar
    ========================================================================== */
 .app-sidebar {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   padding: 28px 20px 26px;
   display: flex;
   flex-direction: column;
   gap: 28px;
-  border-inline-end: 1px solid rgba(0, 0, 0, 0.035);
+  border-inline-end: 1px solid var(--border);
+  box-shadow: 10px 0 38px rgba(69, 58, 102, 0.035);
   position: sticky;
   top: 0;
   height: 100vh;
@@ -421,6 +450,13 @@ details[open] > .sidebar-nav__link .sidebar-nav__chevron {
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 22px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.52);
+  box-shadow: 0 14px 40px rgba(68, 57, 100, 0.065);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .menu-heading {
@@ -1653,4 +1689,150 @@ dialog.checkout {
   display: flex;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   shadcn/ui-style primitives: tokens + accessible button/card/input variants
+   Kept framework-free for the theme's existing Eshobe SSR architecture.
+   ========================================================================== */
+.ui-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
+}
+
+.ui-button {
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.ui-button--primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.ui-button--outline {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.ui-button--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted-foreground);
+}
+
+.ui-input {
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--input);
+  box-shadow: 0 1px 2px rgba(38, 33, 60, 0.035);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ui-button:focus-visible,
+.ui-input:focus-visible {
+  outline: 3px solid var(--ring);
+  outline: 3px solid color-mix(in srgb, var(--primary) 28%, transparent);
+  outline-offset: 2px;
+}
+
+.ui-card.dish-card {
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 32px rgba(59, 49, 93, 0.075);
+}
+
+.ui-field:focus-within {
+  border-color: color-mix(in srgb, var(--primary) 42%, white);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 13%, transparent), 0 8px 24px rgba(54, 46, 85, 0.07);
+}
+
+.search-pill {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: var(--border);
+  box-shadow: 0 4px 14px rgba(54, 46, 85, 0.045);
+}
+
+.search-pill input {
+  color: var(--foreground);
+}
+
+.search-pill input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.category-pill.ui-button--outline.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dish-fav.ui-button--ghost {
+  color: #d94b63;
+}
+
+.menu-heading {
+  color: var(--foreground);
+}
+
+.detail__sheet,
+.checkout__panel {
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 28px 80px rgba(48, 39, 78, 0.2);
+}
+
+.checkout-field input,
+.checkout-field select,
+.checkout-field textarea {
+  border-color: var(--input);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.checkout-field input:focus,
+.checkout-field select:focus,
+.checkout-field textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+.checkout__submit.ui-button--primary,
+.detail__cta.ui-button--primary,
+.cart-bar__button.ui-button--primary {
+  color: var(--primary-foreground);
+}
+
+@media (max-width: 900px) {
+  .app-sidebar {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .menu-header {
+    padding: 15px;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -15,8 +15,8 @@
   "design": {
     "primary": "#7ac143",
     "accent": "#e51b23",
-    "background": "#f1f4f1",
-    "foreground": "#1e2420",
+    "background": "#f7f5fb",
+    "foreground": "#242233",
     "radius": "lg",
     "lineHeight": 1.8
   },

@@ -34,10 +34,11 @@
 
 .cms-section {
   margin: 28px 0;
-  background: #ffffff;
+  background: var(--card, #ffffff);
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.06));
   border-radius: 20px;
   padding: 24px;
-  box-shadow: 0 6px 22px rgba(24, 34, 26, 0.035);
+  box-shadow: 0 8px 28px rgba(54, 46, 85, 0.045);
 }
 
 .cms-intro {
@@ -70,10 +71,11 @@
 }
 
 .cms-card {
-  background: #f8faf7;
+  background: rgba(255, 255, 255, 0.72);
   border-radius: 16px;
   padding: 18px;
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.06));
+  box-shadow: 0 8px 22px rgba(54, 46, 85, 0.04);
 }
 
 .cms-card h2,
@@ -90,11 +92,11 @@
   border-radius: 12px;
   border: 0;
   background: var(--primary, #7ac143);
-  color: #ffffff;
+  color: var(--primary-foreground, #ffffff);
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(122, 193, 67, 0.25);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary, #7ac143) 25%, transparent);
 }
 
 .cms-button:hover {
@@ -124,10 +126,11 @@
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
   gap: 32px;
-  background: #ffffff;
+  background: var(--card, #ffffff);
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.06));
   padding: 28px;
   border-radius: 24px;
-  box-shadow: 0 8px 28px rgba(24, 34, 26, 0.04);
+  box-shadow: 0 12px 34px rgba(54, 46, 85, 0.055);
   align-items: center;
 }
 
@@ -177,8 +180,9 @@
   flex: 1;
   padding: 11px 16px;
   border-radius: 999px;
-  border: 1px solid #d5ded6;
-  background: #ffffff;
+  border: 1px solid var(--input, #d5ded6);
+  background: var(--card, #ffffff);
+  color: var(--foreground, #1e2420);
 }
 
 .cms-form {
@@ -199,8 +203,9 @@
 .cms-field textarea {
   padding: 10px 14px;
   border-radius: 12px;
-  border: 1px solid #d5ded6;
-  background: #ffffff;
+  border: 1px solid var(--input, #d5ded6);
+  background: var(--card, #ffffff);
+  color: var(--foreground, #1e2420);
 }
 
 .honeypot {

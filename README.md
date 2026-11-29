@@ -5,8 +5,10 @@ A deployable **Eshobe CMS v1** restaurant and café menu theme (`savory-box-menu
 ## Key Features
 
 - **Savory Box Menu UI (Desktop & Mobile)**
-  - Crisp white sidebar with green hexagon `Savory` brand mark, active `Favorite Menu` indicator, CMS-driven navigation items, and bottom `"Share your own recipe"` promo card.
+  - Soft multicolor ambient background with pink, lavender, peach, and mint gradients behind translucent, pastel-tinted menu surfaces.
+  - shadcn/ui-aligned semantic tokens and accessible button, card, and input variants, adapted to the existing framework-free Eshobe SSR architecture.
   - 3-column pastel-tinted dish card grid on desktop (`pink`, `cyan`, `peach`, `lime`, `sky`), circular plated dish photos, heart favourite toggle (`localStorage`), formatted prices, and `+ Add` pill buttons.
+  - GSAP-powered staggered page/card reveals, food-photo hover motion, favourite feedback, and detail/checkout dialog transitions; respects `prefers-reduced-motion`.
   - Responsive mobile view (`<= 640px`) with compact top icon bar (`Search`, `Notification`, `Menu`), synchronized search pills, category & favourites filter bar, horizontal pastel dish cards with `15% Off` discount badges (`compareAtPrice`), rounded-square `+` buttons, and `Reviewers / Overall Rating` card.
 - **Full Eshobe CMS Storefront & Café POS Contract (`contractVersion: 1`)**
   - Serves `/` and `/menu` (preserving `?tableToken=` / `?t=` for table QR scans), `/products`, `/products/:slug`, `/posts`, `/posts/:slug`, `/search`, `/checkout/:orderId?r=<sig>`, `/robots.txt`, `/sitemap.xml`, `GET /api/health`, and `POST /api/revalidate` (raw-body HMAC-SHA256).

@@ -21,7 +21,8 @@
     "verify:cms": "node --env-file-if-exists=.env scripts/verify-cms.mjs"
   },
   "dependencies": {
-    "@eshobe/site-runtime": "file:vendor/eshobe-site-runtime"
+    "@eshobe/site-runtime": "file:vendor/eshobe-site-runtime",
+    "gsap": "^3.15.1"
   },
   "devDependencies": {
     "@sparticuz/chromium": "133.0.0",

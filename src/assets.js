@@ -3,13 +3,19 @@ import { readFile } from 'node:fs/promises';
 
 /**
  * Cache-busting token for the static files this theme serves directly.
- * Served with `max-age=3600`, so hashing bytes ensures new HTML never pairs
- * with stale client JS or CSS across deploys.
+ * GSAP is served from its production npm dependency so it stays local to the theme
+ * (and works with the storefront's strict same-origin Content Security Policy).
  */
-const FILES = ['style.css', 'cms.css', 'money.js', 'app.js'];
+const FILES = [
+  ['style.css', '../style.css'],
+  ['cms.css', '../cms.css'],
+  ['money.js', '../money.js'],
+  ['gsap.min.js', '../node_modules/gsap/dist/gsap.min.js'],
+  ['app.js', '../app.js'],
+];
 
 const contents = await Promise.all(
-  FILES.map((file) => readFile(new URL(`../${file}`, import.meta.url))),
+  FILES.map(([, source]) => readFile(new URL(source, import.meta.url))),
 );
 
 export const assetVersion = createHash('sha256')
@@ -19,4 +25,4 @@ export const assetVersion = createHash('sha256')
 
 export const asset = (file) => `/${file}?v=${assetVersion}`;
 
-export const staticFilesList = [...FILES];
+export const staticFilesList = FILES.map(([file]) => file);
