@@ -49,12 +49,14 @@ try {
   await page.reload();
   assert.equal(await page.locator('[data-action="favorite"]').first().getAttribute('aria-pressed'), 'true');
 
-  // Mobile layout check (390px) — horizontal cards + discount chips + reviewers section
+  // Mobile layout check (390px) — horizontal cards + discount chips + full-width search
   await page.setViewportSize({ width: 390, height: 920 });
   await page.goto(base);
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  assert.equal(await page.locator('.reviewers-card').isVisible(), true);
+  assert.equal(await page.locator('#menu-search-top').isVisible(), true);
+  assert.equal(await page.locator('.reviewers-card').count(), 0);
+  assert.equal(await page.locator('#menu-search-sub').count(), 0);
   await page.screenshot({ path: 'test-results/mobile.png', fullPage: true });
 
   // Persian RTL preview check

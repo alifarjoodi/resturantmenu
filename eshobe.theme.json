@@ -63,45 +63,6 @@
       "labelEn": "Heading emoji",
       "group": "general"
     },
-    "promoTitle": {
-      "type": "text",
-      "default": "Share your own recipe",
-      "labelFa": "عنوان کارت تبلیغاتی نوار کناری",
-      "labelEn": "Sidebar promo card heading",
-      "group": "general"
-    },
-    "promoCta": {
-      "type": "text",
-      "default": "Upload Now",
-      "labelFa": "متن دکمه کارت تبلیغاتی",
-      "labelEn": "Sidebar promo button label",
-      "group": "general"
-    },
-    "promoHref": {
-      "type": "text",
-      "default": "/posts",
-      "labelFa": "پیوند دکمه کارت تبلیغاتی",
-      "labelEn": "Sidebar promo button URL",
-      "group": "general"
-    },
-    "showPromoCard": {
-      "type": "boolean",
-      "default": true,
-      "labelFa": "نمایش کارت تبلیغاتی نوار کناری",
-      "labelEn": "Show sidebar promo card",
-      "group": "design",
-      "category": "layout",
-      "section": "cards"
-    },
-    "showReviewers": {
-      "type": "boolean",
-      "default": true,
-      "labelFa": "نمایش بخش امتیاز و دیدگاه‌ها در موبایل",
-      "labelEn": "Show mobile reviewers summary",
-      "group": "design",
-      "category": "layout",
-      "section": "cards"
-    },
     "showNavigation": {
       "type": "boolean",
       "default": true,

@@ -17,8 +17,6 @@ export function strings(locale) {
     searchMenuPlaceholder: ['جست‌وجو', 'Search'],
     addBtn: ['افزودن', 'Add'],
     addedBtn: ['افزوده شد', 'Added'],
-    reviewers: ['دیدگاه مشتریان', 'Reviewers'],
-    overallRating: ['امتیاز کلی', 'Overall Rating'],
     filterLabel: ['فیلتر دسته‌بندی', 'Filter categories'],
     gridViewLabel: ['تغییر نمای کارت‌ها', 'Toggle layout view'],
     openMenuLabel: ['باز کردن منوی کناری', 'Open navigation menu'],
